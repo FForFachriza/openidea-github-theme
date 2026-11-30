@@ -167,6 +167,9 @@ export function uiGroups(t, v) {
         "--bg-toolbar-pressed": color("control/transparent/bgColor/active"),
         "--bg-toolbar-selected": color("bgColor/accent-muted"),
         "--bg-toolbar-selected-hover": alpha("fgColor/accent", 0.28),
+        // tokens.css derives the base from --accent, which is blue; set it so the
+        // green primary button and its hover agree.
+        "--bg-button-primary": color("button/primary/bgColor/rest"),
         "--bg-button-primary-hover": color("button/primary/bgColor/hover"),
         "--fg-button-primary": color("button/primary/fgColor/rest"),
         "--bg-button": color("button/default/bgColor/rest"),

@@ -50,6 +50,9 @@ const MAIN_SYNTAX = [
 
 const MUTED = ["--syn-comment", "--syn-doc-comment", "--fg-line-number"];
 
+/** One extra UI token: OpenIDEA derives it from --accent, but GitHub's primary button is green. */
+const EXTRA_UI = new Set(["--bg-button-primary"]);
+
 const stripJsonComments = (src) => {
   let out = "";
   let inString = false;
@@ -162,7 +165,7 @@ async function main() {
       continue;
     }
 
-    sameKeys(`${label} theme`, theme.tokens, sets.ui);
+    sameKeys(`${label} theme`, theme.tokens, [...sets.ui, ...EXTRA_UI]);
     sameKeys(`${label} scheme`, scheme.tokens, sets.scheme);
     checkValues(`${label} theme`, theme.tokens);
     checkValues(`${label} scheme`, scheme.tokens);
@@ -197,9 +200,11 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+  const uiCount = sets.ui.length + EXTRA_UI.size;
   console.log(
-    `ok: ${VARIANTS.length} variants × ${sets.ui.length + sets.scheme.length} tokens ` +
-      `(${sets.ui.length} UI + ${sets.scheme.length} scheme), ${warnings.length} warning(s)`,
+    `ok: ${VARIANTS.length} variants × ${uiCount + sets.scheme.length} tokens ` +
+      `(${uiCount} UI: ${sets.ui.length} official + ${EXTRA_UI.size} button base; ` +
+      `${sets.scheme.length} scheme), ${warnings.length} warning(s)`,
   );
 }
 

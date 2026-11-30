@@ -69,7 +69,7 @@ the same sample editor; they are not mockups.
 variables in OpenIDEA's `src/styles/tokens.css`, and writes:
 
 - `github-theme/plugin.toml` — the manifest, one `[[contributes.themes]]` per variant;
-- `github-theme/themes/<variant>.theme.json` — 126 UI tokens;
+- `github-theme/themes/<variant>.theme.json` — 127 UI tokens (126 official plus the primary-button base);
 - `github-theme/themes/<variant>.scheme.json` — 146 editor/syntax/ANSI tokens.
 
 The split and group comments follow OpenIDEA's Harbor Night example so the files
@@ -81,7 +81,7 @@ A few deliberate choices:
 
 - `--border-tab-selected` uses Primer's `underlineNav/borderColor/active`, the
   orange underline GitHub uses on the selected tab.
-- `--bg-button-primary*` uses GitHub's green primary button, not the blue accent.
+- `--bg-button-primary` is added explicitly: `tokens.css` normally derives it from\n  `--accent`, which would make GitHub's primary button blue instead of green.
 - `--syn-comment-style` is `normal`: GitHub does not italicise comments.
 - `--bg-frame` is `bgColor/muted` and `--bg-island` is `bgColor/default`, which
   keeps OpenIDEA's floating panels distinguishable without losing GitHub's flat
@@ -97,7 +97,7 @@ pnpm validate   # token completeness, value syntax, WCAG contrast
 ```
 
 `pnpm validate` imports the token parser from an OpenIDEA checkout and checks all
-272 tokens for all nine variants. It defaults to `~/Projects/openidea`; set
+273 tokens for all nine variants. It defaults to `~/Projects/openidea`; set
 `OPENIDEA_DIR` to point elsewhere:
 
 ```sh
@@ -129,7 +129,7 @@ src/
   tokens.js           load and flatten Primer's Figma theme JSON
   color.js            hex/alpha/mix, WCAG luminance and contrast
   variants.js         the nine variants
-  mapping/ui.js       Primer -> 126 UI tokens
+  mapping/ui.js       Primer -> 127 UI tokens
   mapping/scheme.js   Primer -> 146 scheme tokens
   generate.js         write themes/*.json and plugin.toml
 scripts/validate.js   check against OpenIDEA's tokens.css

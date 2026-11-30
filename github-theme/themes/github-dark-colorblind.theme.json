@@ -119,6 +119,7 @@
     "--bg-toolbar-pressed": "#656c7640",
     "--bg-toolbar-selected": "#388bfd1a",
     "--bg-toolbar-selected-hover": "#4493f847",
+    "--bg-button-primary": "#1f6feb",
     "--bg-button-primary-hover": "#2a7aef",
     "--fg-button-primary": "#ffffff",
     "--bg-button": "#212830",

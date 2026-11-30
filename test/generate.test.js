@@ -87,9 +87,9 @@ describe("Primer tokens", () => {
 });
 
 describe("mapping", () => {
-  it("fills exactly 126 UI tokens and 146 scheme tokens", () => {
+  it("fills the 126 official UI tokens, the button base and 146 scheme tokens", () => {
     const tokens = getColorTokens("dark");
-    expect(Object.keys(uiTokens(tokens, VARIANTS.find((v) => v.id === "github-dark")))).toHaveLength(126);
+    expect(Object.keys(uiTokens(tokens, VARIANTS.find((v) => v.id === "github-dark")))).toHaveLength(127);
     expect(Object.keys(schemeTokens(tokens))).toHaveLength(146);
   });
 
@@ -119,6 +119,7 @@ describe("mapping", () => {
     const dark = getColorTokens("dark");
     expect(schemeTokens(dark)["--syn-keyword"]).toBe("#ff7b72");
     expect(uiTokens(dark, VARIANTS.find((v) => v.id === "github-dark"))["--border-tab-selected"]).toBe("#f78166");
+    expect(uiTokens(dark, VARIANTS.find((v) => v.id === "github-dark"))["--bg-button-primary"]).toBe("#238636");
     expect(uiTokens(dark, VARIANTS.find((v) => v.id === "github-dark"))["--bg-button-primary-hover"]).toBe("#29903b");
   });
 });
@@ -131,7 +132,7 @@ describe("generator", () => {
     const scheme = readJsonc(renderSchemeJsonc(variant, schemeGroups(tokens)));
     expect(theme.id).toBe("github-dark");
     expect(theme.kind).toBe("dark");
-    expect(Object.keys(theme.tokens)).toHaveLength(126);
+    expect(Object.keys(theme.tokens)).toHaveLength(127);
     expect(Object.keys(scheme.tokens)).toHaveLength(146);
   });
 
