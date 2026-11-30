@@ -18,7 +18,8 @@ import { VARIANTS } from "../src/variants.js";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "github-theme", "themes");
 const OPENIDEA_DIR = process.env.OPENIDEA_DIR ?? path.join(os.homedir(), "Projects", "openidea");
-const BAD_VALUE = /[;{}<>\\\n]|url\(|image\(/i;
+const BAD_VALUE = /[;{}<>\\\n\r]|url\(|image\(|@import|expression\(/i;
+const TOKEN_NAME = /^--[a-z0-9-]+$/;
 
 const MAIN_SYNTAX = [
   "--syn-keyword",
@@ -104,8 +105,13 @@ function sameKeys(label, actual, expected) {
 
 function checkValues(label, tokens) {
   for (const [name, value] of Object.entries(tokens)) {
+    if (!TOKEN_NAME.test(name) || name.length > 64) {
+      fail(`${label}: invalid token name ${JSON.stringify(name)}`);
+    }
     if (typeof value !== "string" || value.trim() === "") {
       fail(`${label}: ${name} is not a non-empty string`);
+    } else if (value.length > 256) {
+      fail(`${label}: ${name} is longer than 256 characters`);
     } else if (BAD_VALUE.test(value)) {
       fail(`${label}: ${name} has a rejected value ${JSON.stringify(value)}`);
     }
