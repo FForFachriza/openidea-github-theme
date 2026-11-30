@@ -39,8 +39,11 @@ mkdir -p <project>/.openidea/plugins
 ln -s "$PWD/github-theme" <project>/.openidea/plugins/github-theme
 ```
 
-Or point `OPENIDEA_PLUGINS_DIR` at a directory containing a `links.json` entry
-for this package.
+Or link it with the host tool and reload plugins in OpenIDEA:
+
+```sh
+openidea-plugin link github-theme
+```
 
 ## Screenshots
 
