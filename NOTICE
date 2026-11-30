@@ -1,0 +1,28 @@
+OpenIDEA GitHub Theme
+Copyright (c) 2026 Dimas Avrian F
+
+The theme files in github-theme/themes/ are generated from colour tokens and
+mappings in this repository. They include colour values and mapping decisions
+derived from these MIT-licensed projects:
+
+  @primer/primitives
+  Copyright GitHub, Inc.
+  https://github.com/primer/primitives
+
+  primer/github-vscode-theme
+  Copyright GitHub, Inc.
+  https://github.com/primer/github-vscode-theme
+
+  PyaeSoneAungRgn/github-zed-theme
+  Copyright Pyae Sone Aung
+  https://github.com/PyaeSoneAungRgn/github-zed-theme
+
+The GitHub mark in github-theme/icon.svg is from GitHub Octicons, MIT licensed:
+https://github.com/primer/octicons
+
+The file layout and token grouping follow OpenIDEA's Harbor Night example,
+Apache-2.0 licensed:
+https://github.com/l0ng-ai/openidea/tree/main/plugins/official/harbor-night
+
+Each upstream project remains under its own license. The MIT license text for
+this repository is in LICENSE.

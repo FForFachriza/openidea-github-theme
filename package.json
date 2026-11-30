@@ -1,0 +1,25 @@
+{
+  "name": "openidea-github-theme",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GitHub themes for OpenIDEA, generated from @primer/primitives.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Dimas Avrian F <dimasavrian346@gmail.com>",
+  "homepage": "https://github.com/FForFachriza/openidea-github-theme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FForFachriza/openidea-github-theme.git"
+  },
+  "scripts": {
+    "build": "node src/generate.js",
+    "test": "vitest run",
+    "validate": "node --experimental-strip-types scripts/validate.js",
+    "check": "pnpm build && pnpm test && pnpm validate"
+  },
+  "devDependencies": {
+    "@primer/primitives": "11.10.0",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

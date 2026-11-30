@@ -1,0 +1,4 @@
+node_modules/
+*.key
+*.oiplugin
+.DS_Store

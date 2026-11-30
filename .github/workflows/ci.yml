@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Regenerate and check the committed package
+        run: |
+          pnpm build
+          git diff --exit-code -- github-theme
+
+      - run: pnpm test
+
+      - name: Check out OpenIDEA's token definitions
+        uses: actions/checkout@v4
+        with:
+          repository: l0ng-ai/openidea
+          path: openidea
+          sparse-checkout: |
+            src/styles/tokens.css
+            scripts/theme
+
+      - name: Validate tokens, values and contrast
+        run: node --experimental-strip-types scripts/validate.js
+        env:
+          OPENIDEA_DIR: ${{ github.workspace }}/openidea
