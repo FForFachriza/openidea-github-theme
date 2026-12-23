@@ -56,8 +56,4 @@ export const VARIANTS = [
   },
 ];
 
-export function variantById(id) {
-  const found = VARIANTS.find((v) => v.id === id);
-  if (!found) throw new Error(`unknown variant ${id}`);
-  return found;
-}
+export const isHighContrast = (variant) => variant.primerKey.endsWith("_high_contrast");

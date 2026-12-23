@@ -2,43 +2,13 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { parseColor, toHex, withAlpha, mix, contrast } from "../src/color.js";
+import { parseColor, toHex, withAlpha, mix, contrast, readable } from "../src/color.js";
 import { flattenPrimer, getColorTokens, hex } from "../src/tokens.js";
+import { parseJsonc } from "../src/jsonc.js";
 import { VARIANTS } from "../src/variants.js";
 import { uiGroups, uiTokens } from "../src/mapping/ui.js";
 import { schemeGroups, schemeTokens } from "../src/mapping/scheme.js";
 import { generate, renderManifest, renderThemeJsonc, renderSchemeJsonc } from "../src/generate.js";
-
-const stripJsonComments = (src) => {
-  let out = "";
-  let inString = false;
-  let escaped = false;
-  for (let i = 0; i < src.length; i++) {
-    const c = src[i];
-    if (inString) {
-      out += c;
-      if (escaped) escaped = false;
-      else if (c === "\\") escaped = true;
-      else if (c === '"') inString = false;
-      continue;
-    }
-    if (c === "/" && src[i + 1] === "/") {
-      const nl = src.indexOf("\n", i);
-      if (nl < 0) break;
-      i = nl - 1;
-    } else if (c === "/" && src[i + 1] === "*") {
-      const end = src.indexOf("*/", i + 2);
-      out += src.slice(i, end < 0 ? src.length : end).replace(/[^\n]/g, "") + " ";
-      i = end < 0 ? src.length : end + 1;
-    } else {
-      if (c === '"') inString = true;
-      out += c;
-    }
-  }
-  return out;
-};
-
-const readJsonc = (src) => JSON.parse(stripJsonComments(src));
 
 describe("colour helpers", () => {
   it("round-trips hex and alpha", () => {
@@ -87,10 +57,10 @@ describe("Primer tokens", () => {
 });
 
 describe("mapping", () => {
-  it("fills the 126 official UI tokens, the button base and 146 scheme tokens", () => {
+  it("fills 133 official UI tokens, 153 scheme tokens and the extras", () => {
     const tokens = getColorTokens("dark");
-    expect(Object.keys(uiTokens(tokens, VARIANTS.find((v) => v.id === "github-dark")))).toHaveLength(127);
-    expect(Object.keys(schemeTokens(tokens))).toHaveLength(146);
+    expect(Object.keys(uiTokens(tokens, VARIANTS.find((v) => v.id === "github-dark")))).toHaveLength(134);
+    expect(Object.keys(schemeTokens(tokens, VARIANTS[4]))).toHaveLength(155);
   });
 
   it("keeps tokens.css group order", () => {
@@ -107,7 +77,7 @@ describe("mapping", () => {
       "Additive",
       "Islands contract",
     ]);
-    expect(schemeGroups(tokens).map((g) => g.title)).toEqual([
+    expect(schemeGroups(tokens, VARIANTS[0]).map((g) => g.title)).toEqual([
       "Syntax",
       "Editor",
       "ANSI palette",
@@ -115,12 +85,37 @@ describe("mapping", () => {
     ]);
   });
 
-  it("uses GitHub's signature tab underline and green primary button", () => {
+  it("uses GitHub's keyword red and green primary button", () => {
     const dark = getColorTokens("dark");
-    expect(schemeTokens(dark)["--syn-keyword"]).toBe("#ff7b72");
-    expect(uiTokens(dark, VARIANTS.find((v) => v.id === "github-dark"))["--border-tab-selected"]).toBe("#f78166");
+    expect(schemeTokens(dark, VARIANTS[4])["--syn-keyword"]).toBe("#ff7b72");
     expect(uiTokens(dark, VARIANTS.find((v) => v.id === "github-dark"))["--bg-button-primary"]).toBe("#238636");
     expect(uiTokens(dark, VARIANTS.find((v) => v.id === "github-dark"))["--bg-button-primary-hover"]).toBe("#29903b");
+  });
+});
+
+describe("contrast adjustments", () => {
+  it("lifts a colour only when it is not readable", () => {
+    expect(readable("#4493f8", "#f0f6fc", ["#0d1117"])).toBe("#4493f8");
+    const lifted = readable("#478be6", "#f0f6fc", ["#212830"]);
+    expect(lifted).not.toBe("#478be6");
+    expect(contrast(lifted, "#212830")).toBeGreaterThanOrEqual(4.5);
+    expect(() => readable("#777777", "#777777", ["#777777"])).toThrow(/cannot reach/);
+  });
+
+  it("keeps Primer's exact link colour outside Dark Dimmed", () => {
+    for (const variant of VARIANTS) {
+      const tokens = getColorTokens(variant.primerKey);
+      const link = uiTokens(tokens, variant)["--link"];
+      if (variant.id === "github-dark-dimmed") expect(link).not.toBe(hex(tokens, "fgColor/link"));
+      else expect(link, variant.id).toBe(hex(tokens, "fgColor/link"));
+    }
+  });
+
+  it("colours parameters but not plain variables", () => {
+    const tokens = getColorTokens("dark");
+    const scheme = schemeTokens(tokens, VARIANTS[4]);
+    expect(scheme["--syn-variable"]).toBe(scheme["--fg-editor"]);
+    expect(scheme["--syn-param"]).toBe("#ffa657");
   });
 });
 
@@ -128,12 +123,12 @@ describe("generator", () => {
   it("renders parseable JSONC with every token", () => {
     const variant = VARIANTS.find((v) => v.id === "github-dark");
     const tokens = getColorTokens(variant.primerKey);
-    const theme = readJsonc(renderThemeJsonc(variant, uiGroups(tokens, variant)));
-    const scheme = readJsonc(renderSchemeJsonc(variant, schemeGroups(tokens)));
+    const theme = parseJsonc(renderThemeJsonc(variant, uiGroups(tokens, variant)));
+    const scheme = parseJsonc(renderSchemeJsonc(variant, schemeGroups(tokens, variant)));
     expect(theme.id).toBe("github-dark");
     expect(theme.kind).toBe("dark");
-    expect(Object.keys(theme.tokens)).toHaveLength(127);
-    expect(Object.keys(scheme.tokens)).toHaveLength(146);
+    expect(Object.keys(theme.tokens)).toHaveLength(134);
+    expect(Object.keys(scheme.tokens)).toHaveLength(155);
   });
 
   it("renders one manifest entry per variant", () => {

@@ -289,3 +289,47 @@ openidea-plugin pack github-theme
 - **Token baru di OpenIDEA**: kalau `tokens.css` menambah token, `validate.js` akan gagal. Itu disengaja, tinggal tambahkan mapping lalu regenerate.
 - **Struktur `@primer/primitives` bisa berubah antar major**: versi di-pin, dan validate menangkap token yang hilang.
 - Accent dari Settings › Appearance akan menimpa `--accent`. Ini perilaku IDE, bukan bug tema.
+
+---
+
+## 10. Lingkungan & Tooling Lokal
+
+- `pnpm` dan tool pendukung OpenIDEA lainnya (seperti `openidea-plugin`) terpasang di `~/.local/share/openidea-tools`.
+- Jika shell/agent tidak menemukan `pnpm` atau `openidea-plugin` di `PATH` default, tambahkan direktori tersebut terlebih dahulu:
+  ```sh
+  export PATH="$HOME/.local/share/openidea-tools:$PATH"
+  ```
+- `scripts/validate.js` membutuhkan checkout OpenIDEA (default `~/Projects/openidea`, atau override via `OPENIDEA_DIR`).
+
+## 11. Rencana Update Selanjutnya (Pasca v0.1.0)
+
+Backlog perbaikan dan penambahan untuk rilis berikutnya (`v0.1.1` / `v0.2.0`):
+
+### 11.1 Quick Fixes & Cleanup
+- [x] **Typo di `README.md`**: perbaiki literal `\n` pada bagian penjelasan `--bg-button-primary`.
+- [x] **Sinkronisasi versi & metadata manifest**: ubah `renderManifest()` di `src/generate.js` agar membaca `version`, `authors`, `homepage`, dan `license` dari `package.json` (bukan hardcode), serta opsional mengambil `change-notes` dari `CHANGELOG.md`.
+- [x] **Ekstrak helper duplikat**: satukan `stripJsonComments` yang saat ini terduplikasi di `scripts/validate.js` dan `test/generate.test.js`.
+- [x] **Bersihkan dead code**: hapus atau manfaatkan `assertPrimerTokens` & `export { token }` di `src/mapping/ui.js` serta `variantById` di `src/variants.js`.
+
+### 11.2 Polesan Warna & Mapping Tema
+- [x] **Verifikasi `--fg-stripe-selected-active` di tema Light**: cek di UI OpenIDEA apakah `--fg-stripe-selected-active` (`#ffffff`) dirender di atas `--accent` atau di atas `--bg-stripe-selected` (`#818b9826`, yang kontrasnya hanya `1.23:1` di Light).
+- [x] **Cek kontras `--link` di `github-dark-dimmed`**: saat ini `4.33:1` di atas `--bg-island` (sedikit di bawah WCAG AA `4.5:1`).
+- [x] **Evaluasi token Primer yang lebih spesifik**:
+  - Pertimbangkan `diffBlob/additionLine/bgColor` dan `diffBlob/deletionLine/bgColor` untuk `--diff-inserted` / `--diff-deleted` di `src/mapping/ui.js`.
+  - Dokumentasikan (atau evaluasi ulang) alasan `--syn-markup-heading` memakai `prettylights/syntax/constant` (bukan `prettylights/syntax/markup/heading`) dan `--syn-invalid` memakai `prettylights/syntax/keyword` (bukan `prettylights/syntax/invalid/illegal/text`) di `src/mapping/scheme.js`.
+- [ ] **Shadow & `--traffic-off` per varian**: sesuaikan shadow dan `--traffic-off` di `src/mapping/ui.js` agar tidak hanya membedakan `dark` vs `light`, tetapi juga mempertimbangkan `dark_dimmed` dan `high_contrast`.
+
+### 11.3 Validasi & Testing
+- [x] **Perluas cek kontras UI di `scripts/validate.js`**: tambahkan pemeriksaan pasangan UI penting:
+  - `--fg-button-primary` di atas `--bg-button-primary` & `--bg-button-primary-hover`
+  - `--fg-on-accent` di atas `--accent`
+  - `--fg-tooltip` di atas `--bg-tooltip`
+  - `--fg-counter` di atas `--bg-counter`
+  - `--link` dan warna status (`--danger`, `--warning`, `--success`, `--info`) di atas `--bg-island`
+  - `--fg-search-match` di atas `--bg-search-match-current`
+- [x] **Validasi manifest & aset**: cek `version` di `github-theme/plugin.toml` sinkron dengan `package.json`, semua path `theme`/`editor-scheme` eksis, dan `icon.svg` eksis serta ≤ 16 KiB.
+
+### 11.4 Otomatisasi CI & Workflow Rilis
+- [ ] **Scheduled CI di `.github/workflows/ci.yml`**: tambahkan trigger `schedule` (mingguan) dan `workflow_dispatch` agar penambahan token baru di upstream `l0ng-ai/openidea` langsung terdeteksi.
+- [ ] **Dependabot**: tambahkan `.github/dependabot.yml` untuk memantau update `@primer/primitives` dan GitHub Actions.
+- [ ] **Workflow rilis**: tambahkan `CHANGELOG.md` dan script bantu rilis (cek konsistensi versi, build, cetak perintah `openidea-plugin pack` + `sha256sum`) untuk mempermudah PR update ke `l0ng-ai/openidea-plugins`.

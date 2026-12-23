@@ -1,5 +1,6 @@
-import { hex, token } from "../tokens.js";
-import { withAlpha } from "../color.js";
+import { hex, textHex } from "../tokens.js";
+import { contrast, withAlpha } from "../color.js";
+import { isHighContrast } from "../variants.js";
 
 /**
  * UI tokens, in `src/styles/tokens.css` order. Primer's functional tokens map
@@ -7,7 +8,16 @@ import { withAlpha } from "../color.js";
  */
 export function uiGroups(t, v) {
   const color = (name) => hex(t, name);
+  const text = (name) => textHex(t, name);
   const alpha = (name, a) => withAlpha(color(name), a);
+  const highContrast = isHighContrast(v);
+  // Change markers are a few pixels wide, so they need solid colours at 3:1. The
+  // emphasis fills miss that in Dark Dimmed and Dark High Contrast.
+  const marker = (role) => {
+    const fill = color(`bgColor/${role}-emphasis`);
+    return contrast(fill, color("bgColor/default")) >= 3 ? fill : color(`fgColor/${role}`);
+  };
+  const selection = (a) => alpha("fgColor/accent", v.kind === "dark" ? a + 0.05 : a);
   const shadows =
     v.kind === "dark"
       ? {
@@ -70,47 +80,50 @@ export function uiGroups(t, v) {
       title: "Accent",
       tokens: {
         "--accent": color("bgColor/accent-emphasis"),
-        "--link": color("fgColor/link"),
-        "--link-hover": color("fgColor/accent"),
+        "--link": text("fgColor/link"),
+        "--link-hover": text("fgColor/accent"),
       },
     },
     {
       title: "Charts",
       tokens: {
         "--chart-series": color("fgColor/accent"),
+        "--chart-series-secondary": color("fgColor/severe"),
       },
     },
     {
       title: "Status",
       tokens: {
-        "--danger": color("fgColor/danger"),
-        "--warning": color("fgColor/attention"),
-        "--success": color("fgColor/success"),
+        "--danger": text("fgColor/danger"),
+        "--warning": text("fgColor/attention"),
+        "--success": text("fgColor/success"),
         "--db-connected": color("fgColor/success"),
         "--db-connected-ring": alpha("fgColor/success", 0.5),
-        "--info": color("fgColor/accent"),
+        "--info": text("fgColor/accent"),
       },
     },
     {
       title: "Vcs",
       tokens: {
-        "--vcs-modified": color("fgColor/attention"),
-        "--vcs-added": color("fgColor/success"),
-        "--vcs-deleted": color("fgColor/danger"),
-        "--vcs-untracked": color("fgColor/success"),
+        "--vcs-modified": text("fgColor/attention"),
+        "--vcs-added": text("fgColor/success"),
+        "--vcs-deleted": text("fgColor/danger"),
+        "--vcs-untracked": text("fgColor/success"),
         "--vcs-ignored": color("fgColor/muted"),
-        "--vcs-conflict": color("fgColor/severe"),
-        "--gutter-modified": color("bgColor/attention-muted"),
-        "--gutter-added": color("bgColor/success-muted"),
-        "--gutter-deleted": color("bgColor/danger-muted"),
+        "--vcs-conflict": text("fgColor/severe"),
+        "--gutter-modified": marker("attention"),
+        "--gutter-added": marker("success"),
+        "--gutter-deleted": marker("danger"),
         "--diff-modified": color("bgColor/attention-muted"),
-        "--diff-inserted": color("bgColor/success-muted"),
-        "--diff-deleted": color("bgColor/danger-muted"),
+        "--diff-inserted": color("diffBlob/additionLine/bgColor"),
+        "--diff-deleted": color("diffBlob/deletionLine/bgColor"),
+        "--diff-conflict": color("bgColor/severe-muted"),
         "--diff-modified-stripe": color("bgColor/attention-emphasis"),
         "--diff-inserted-stripe": color("bgColor/success-emphasis"),
         "--diff-deleted-stripe": color("bgColor/danger-emphasis"),
         "--diff-conflict-stripe": color("bgColor/severe-emphasis"),
         "--diff-separator-wave": color("fgColor/disabled"),
+        "--bg-log-current-branch": "color-mix(in srgb, var(--accent) 8%, var(--bg-app))",
       },
     },
     {
@@ -154,19 +167,21 @@ export function uiGroups(t, v) {
         "--bg-stripe-selected": color("control/transparent/bgColor/selected"),
         "--fg-stripe-selected-active": color("fgColor/onEmphasis"),
         "--fg-stripe-label": color("fgColor/muted"),
-        "--bg-tab-selected": color("bgColor/default"),
-        "--border-tab-selected": color("underlineNav/borderColor/active"),
+        // The host outlines the whole selected tab. GitHub's orange underline reads
+        // as an error there, so use an accent tint and border instead.
+        "--bg-tab-selected": color("bgColor/accent-muted"),
+        "--border-tab-selected": color(highContrast ? "borderColor/accent-emphasis" : "borderColor/accent-muted"),
         "--bg-tab-selected-inactive": color("bgColor/muted"),
         "--border-tab-selected-inactive": color("borderColor/default"),
         "--bg-tab-hover": color("control/transparent/bgColor/hover"),
         "--border-editor-tabs": color("borderColor/default"),
-        "--bg-tree-selected": color("bgColor/accent-muted"),
+        "--bg-tree-selected": selection(0.2),
         "--bg-tree-selected-inactive": color("bgColor/neutral-muted"),
         "--bg-tree-hover": color("control/transparent/bgColor/hover"),
         "--bg-toolbar-hover": color("control/transparent/bgColor/hover"),
         "--bg-toolbar-pressed": color("control/transparent/bgColor/active"),
-        "--bg-toolbar-selected": color("bgColor/accent-muted"),
-        "--bg-toolbar-selected-hover": alpha("fgColor/accent", 0.28),
+        "--bg-toolbar-selected": selection(0.2),
+        "--bg-toolbar-selected-hover": selection(0.28),
         // tokens.css derives the base from --accent, which is blue; set it so the
         // green primary button and its hover agree.
         "--bg-button-primary": color("button/primary/bgColor/rest"),
@@ -189,7 +204,11 @@ export function uiGroups(t, v) {
         "--bg-search-match": color("bgColor/attention-muted"),
         "--bg-search-match-current": alpha("fgColor/attention", 0.45),
         "--fg-search-match": color("fgColor/default"),
+        "--bg-list-match": alpha("fgColor/attention", 0.35),
+        "--fg-list-match": color("fgColor/default"),
         "--bg-dialog": color("bgColor/default"),
+        "--bg-message-dialog": color("overlay/bgColor"),
+        "--bg-message-dialog-primary": color("button/primary/bgColor/rest"),
         "--bg-popup-inline": color("bgColor/muted"),
         "--bg-popup-advertiser": color("bgColor/muted"),
         "--bg-feedback-info": color("bgColor/accent-muted"),
@@ -211,14 +230,3 @@ export function uiGroups(t, v) {
 export function uiTokens(t, v) {
   return Object.assign({}, ...uiGroups(t, v).map((g) => g.tokens));
 }
-
-/** Fail loudly when Primer renames a token the UI mapping relies on. */
-export function assertPrimerTokens(t) {
-  for (const group of uiGroups(t, { kind: "light" })) {
-    for (const [name, value] of Object.entries(group.tokens)) {
-      if (value === undefined || value === null) throw new Error(`${name} has no value`);
-    }
-  }
-}
-
-export { token };

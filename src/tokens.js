@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { primerToHex } from "./color.js";
+import { primerToHex, readable } from "./color.js";
 
 const require = createRequire(import.meta.url);
 
@@ -45,4 +45,13 @@ export function token(tokens, name) {
 /** Token as `#rrggbb` / `#rrggbbaa`. */
 export function hex(tokens, name) {
   return primerToHex(token(tokens, name));
+}
+
+/**
+ * A foreground token that is readable (4.5:1) on every surface text sits on.
+ * Only Dark Dimmed needs lifting; the other variants keep Primer's exact value.
+ */
+export function textHex(tokens, name) {
+  const surfaces = ["bgColor/default", "bgColor/muted", "overlay/bgColor"].map((bg) => hex(tokens, bg));
+  return readable(hex(tokens, name), hex(tokens, "fgColor/default"), surfaces);
 }
