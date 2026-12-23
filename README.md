@@ -50,6 +50,9 @@ openidea-plugin link github-theme
 | GitHub Dark | GitHub Light |
 |---|---|
 | ![GitHub Dark](screenshots/github-dark.png) | ![GitHub Light](screenshots/github-light.png) |
+| ![Diff in GitHub Dark](screenshots/github-dark-diff.png) | ![Diff in GitHub Light](screenshots/github-light-diff.png) |
+| ![Terminal in GitHub Dark](screenshots/github-dark-terminal.png) | ![Terminal in GitHub Light](screenshots/github-light-terminal.png) |
+| ![Dialog in GitHub Dark](screenshots/github-dark-dialog.png) | ![Dialog in GitHub Light](screenshots/github-light-dialog.png) |
 
 | GitHub Dark Dimmed | GitHub Dark High Contrast |
 |---|---|
@@ -64,7 +67,8 @@ openidea-plugin link github-theme
 | ![GitHub Light High Contrast](screenshots/github-light-high-contrast.png) | ![GitHub Light Colorblind](screenshots/github-light-colorblind.png) | ![GitHub Light Tritanopia](screenshots/github-light-tritanopia.png) |
 
 The screenshots are the OpenIDEA workbench with the generated tokens applied to
-the same sample editor; they are not mockups.
+sample files; they are not mockups. Regenerate them with `pnpm screenshots`, which
+needs an OpenIDEA checkout with its dependencies and Playwright's Chromium.
 
 ## How it works
 
@@ -72,8 +76,8 @@ the same sample editor; they are not mockups.
 variables in OpenIDEA's `src/styles/tokens.css`, and writes:
 
 - `github-theme/plugin.toml` — the manifest, one `[[contributes.themes]]` per variant;
-- `github-theme/themes/<variant>.theme.json` — 127 UI tokens (126 official plus the primary-button base);
-- `github-theme/themes/<variant>.scheme.json` — 146 editor/syntax/ANSI tokens.
+- `github-theme/themes/<variant>.theme.json` — 154 UI tokens (153 official plus the primary-button base);
+- `github-theme/themes/<variant>.scheme.json` — 169 editor/syntax/ANSI tokens (167 official plus two italic switches).
 
 The split and group comments follow OpenIDEA's Harbor Night example so the files
 stay easy to edit by hand. Primer's functional tokens already encode the
@@ -82,10 +86,18 @@ is shared by all nine variants.
 
 A few deliberate choices:
 
-- `--border-tab-selected` uses Primer's `underlineNav/borderColor/active`, the
-  orange underline GitHub uses on the selected tab.
-- `--bg-button-primary` is added explicitly: `tokens.css` normally derives it from\n  `--accent`, which would make GitHub's primary button blue instead of green.
-- `--syn-comment-style` is `normal`: GitHub does not italicise comments.
+- The selected tab uses an accent tint and border. OpenIDEA outlines the whole tab,
+  and GitHub's orange underline colour looks like an error when drawn as a box.
+- Plain variables use the default text colour; orange is kept for parameters.
+- Gutter change markers use solid colours, because Primer's `*-muted` fills are
+  almost invisible at that width.
+- High Contrast editor guides (gutter, indent, right margin) are toned down so they
+  do not outshine the code. Control borders keep Primer's full contrast.
+- Dark Dimmed lightens links and status colours just enough to reach 4.5:1. Every
+  other variant uses Primer's exact values for them.
+- `--bg-button-primary` is added explicitly: `tokens.css` normally derives it from
+  `--accent`, which would make GitHub's primary button blue instead of green.
+- Comments, doc comments and docstrings are upright: GitHub does not italicise them.
 - `--bg-frame` is `bgColor/muted` and `--bg-island` is `bgColor/default`, which
   keeps OpenIDEA's floating panels distinguishable without losing GitHub's flat
   surface colours.
@@ -100,7 +112,7 @@ pnpm validate   # token completeness, value syntax, WCAG contrast
 ```
 
 `pnpm validate` imports the token parser from an OpenIDEA checkout and checks all
-273 tokens for all nine variants. It defaults to `~/Projects/openidea`; set
+323 tokens for all nine variants. It defaults to `~/Projects/openidea`; set
 `OPENIDEA_DIR` to point elsewhere:
 
 ```sh
@@ -110,7 +122,7 @@ OPENIDEA_DIR=/path/to/openidea pnpm validate
 The high-contrast variants must reach 7:1 for main text and syntax colours; the
 other variants 4.5:1. Muted pairs (comments, line numbers and similar) are
 reported as warnings rather than failures, matching GitHub's own low-contrast
-metadata colours.
+metadata colours. UI text pairs, change markers and editor guides are checked too.
 
 ### Publishing
 
@@ -118,7 +130,7 @@ Signing and packaging use the host tool:
 
 ```sh
 openidea-plugin pack github-theme --key ~/.config/openidea/fforfachriza.key --publisher fforfachriza
-openidea-plugin check fforfachriza.github-theme-0.1.0.oiplugin
+openidea-plugin check fforfachriza.github-theme-0.2.0.oiplugin
 ```
 
 The private key stays outside the repository (`*.key` is ignored). The community
@@ -132,10 +144,12 @@ src/
   tokens.js           load and flatten Primer's Figma theme JSON
   color.js            hex/alpha/mix, WCAG luminance and contrast
   variants.js         the nine variants
-  mapping/ui.js       Primer -> 127 UI tokens
-  mapping/scheme.js   Primer -> 146 scheme tokens
+  mapping/ui.js       Primer -> 154 UI tokens
+  mapping/scheme.js   Primer -> 169 scheme tokens
+  jsonc.js            read JSON with comments
   generate.js         write themes/*.json and plugin.toml
 scripts/validate.js   check against OpenIDEA's tokens.css
+scripts/screenshots.js  capture screenshots/ from the workbench
 test/                 vitest
 github-theme/         the installable plugin package
 ```

@@ -151,3 +151,15 @@ export function contrast(foreground, background) {
   const [light, dark] = [relativeLuminance(fgOverBg), relativeLuminance(bg)].sort((a, b) => b - a);
   return (light + 0.05) / (dark + 0.05);
 }
+
+/**
+ * `color`, moved towards `target` in 5% steps until it reaches `minimum`:1 on
+ * every background. Returned unchanged when it already does.
+ */
+export function readable(color, target, backgrounds, minimum = 4.5) {
+  for (let step = 0; step <= 20; step++) {
+    const candidate = step === 0 ? color : mix(target, color, step / 20);
+    if (backgrounds.every((bg) => contrast(candidate, bg) >= minimum)) return candidate;
+  }
+  throw new Error(`${color} cannot reach ${minimum}:1 by mixing in ${target}`);
+}

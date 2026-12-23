@@ -1,14 +1,21 @@
-import { hex } from "../tokens.js";
-import { withAlpha } from "../color.js";
+import { hex, textHex } from "../tokens.js";
+import { mix, withAlpha } from "../color.js";
+import { isHighContrast } from "../variants.js";
 
 /**
  * Editor colour scheme, in `src/styles/tokens.css` order: syntax, editor
  * surfaces, ANSI palette and terminal ANSI palette. GitHub's prettylights
  * tokens already carry the light/dark, colourblind and tritanopia variants.
  */
-export function schemeGroups(t) {
+export function schemeGroups(t, v) {
   const color = (name) => hex(t, name);
+  const text = (name) => textHex(t, name);
   const alpha = (name, a) => withAlpha(color(name), a);
+  // High Contrast borders are close to text contrast. That suits controls, but
+  // full-height editor guides would outshine the code, so tone them down.
+  const guide = isHighContrast(v)
+    ? mix(color("borderColor/default"), color("bgColor/default"), 0.4)
+    : color("borderColor/muted");
 
   return [
     {
@@ -23,29 +30,49 @@ export function schemeGroups(t) {
         "--syn-comment": color("prettylights/syntax/comment"),
         "--syn-comment-style": "normal",
         "--syn-doc-comment": color("prettylights/syntax/comment"),
+        "--syn-doc-comment-italic": "normal",
         "--syn-doc-comment-tag": color("prettylights/syntax/constant"),
         "--syn-doc-comment-tag-effect": "none",
         "--syn-doc-comment-tag-value": color("fgColor/default"),
         "--syn-doc-markup": color("prettylights/syntax/comment"),
         "--syn-doc-markup-bg": "transparent",
         "--syn-docstring": color("prettylights/syntax/string"),
+        "--syn-docstring-italic": "normal",
         "--syn-annotation": color("prettylights/syntax/entityTag"),
         "--syn-decorator": color("prettylights/syntax/entity"),
         "--syn-number": color("prettylights/syntax/constant"),
         "--syn-punct": color("fgColor/default"),
-        "--syn-variable": color("prettylights/syntax/variable"),
+        // GitHub leaves plain variables uncoloured; orange marks parameters.
+        "--syn-variable": color("fgColor/default"),
         "--syn-global": color("fgColor/default"),
         "--syn-namespace": color("fgColor/default"),
+        "--syn-go-package": color("fgColor/default"),
+        "--syn-go-type": color("prettylights/syntax/entity"),
+        "--syn-go-call": color("prettylights/syntax/entity"),
         "--syn-param": color("prettylights/syntax/variable"),
         "--syn-property": color("fgColor/default"),
         "--syn-constant": color("prettylights/syntax/constant"),
-        "--syn-python-local-variable": color("prettylights/syntax/variable"),
+        "--syn-python-local-variable": color("fgColor/default"),
         "--syn-python-global-variable": color("fgColor/default"),
-        "--syn-python-instance-attribute": color("prettylights/syntax/variable"),
+        "--syn-python-instance-attribute": color("fgColor/default"),
         "--syn-python-class-attribute": color("fgColor/default"),
         "--syn-python-constant": color("prettylights/syntax/constant"),
         "--syn-python-property": color("fgColor/default"),
         "--syn-python-type-parameter": color("prettylights/syntax/entity"),
+        "--syn-java-type-parameter": color("prettylights/syntax/entity"),
+        "--syn-scala-class": "var(--syn-type)",
+        "--syn-scala-trait": "var(--syn-type)",
+        "--syn-scala-object": "var(--syn-type)",
+        "--syn-scala-enum": "var(--syn-type)",
+        "--syn-scala-enum-entry": "var(--syn-constant)",
+        "--syn-scala-type-alias": "var(--syn-type)",
+        "--syn-scala-type-parameter": "var(--syn-java-type-parameter)",
+        "--syn-scala-val": "var(--syn-property)",
+        "--syn-scala-var": "var(--syn-property)",
+        "--syn-scala-local-variable": "var(--syn-variable)",
+        "--syn-scala-pattern-variable": "var(--syn-variable)",
+        "--syn-scala-implicit-parameter": "var(--syn-param)",
+        "--syn-scala-doc-comment-tag": "var(--syn-doc-comment-tag)",
         "--syn-python-parentheses": color("fgColor/default"),
         "--syn-python-brackets": color("fgColor/default"),
         "--syn-python-braces": color("fgColor/default"),
@@ -61,7 +88,7 @@ export function schemeGroups(t) {
         "--syn-python-docstring-tag": color("prettylights/syntax/constant"),
         "--syn-python-docstring-tag-effect": "none",
         "--syn-python-docstring-keyword": color("fgColor/default"),
-        "--syn-php-variable": color("prettylights/syntax/variable"),
+        "--syn-php-variable": color("fgColor/default"),
         "--syn-php-function-call": color("prettylights/syntax/entity"),
         "--syn-builtin": color("prettylights/syntax/constant"),
         "--syn-self": color("prettylights/syntax/constant"),
@@ -70,23 +97,25 @@ export function schemeGroups(t) {
         "--syn-escape": color("prettylights/syntax/stringRegexp"),
         "--syn-regexp": color("prettylights/syntax/stringRegexp"),
         "--syn-tag": color("prettylights/syntax/entityTag"),
+        "--syn-custom-tag": color("prettylights/syntax/entityTag"),
         "--syn-attribute": color("prettylights/syntax/constant"),
         "--syn-todo": color("prettylights/syntax/constant"),
         "--syn-link": color("prettylights/syntax/constant"),
+        // markup/heading is only 4.1:1 in Dark and 3.0:1 in Dimmed.
         "--syn-markup-heading": color("prettylights/syntax/constant"),
         "--syn-markup-code": color("prettylights/syntax/string"),
-        "--syn-invalid": color("prettylights/syntax/keyword"),
+        "--syn-invalid": text("prettylights/syntax/invalid/illegal/text"),
         "--syn-inline-value": color("fgColor/muted"),
-        "--syn-rainbow-1": color("fgColor/accent"),
-        "--syn-rainbow-2": color("fgColor/success"),
-        "--syn-rainbow-3": color("fgColor/attention"),
-        "--syn-rainbow-4": color("fgColor/danger"),
-        "--syn-rainbow-5": color("fgColor/done"),
-        "--syn-bracket-1": color("fgColor/accent"),
-        "--syn-bracket-2": color("fgColor/success"),
-        "--syn-bracket-3": color("fgColor/attention"),
-        "--syn-bracket-4": color("fgColor/danger"),
-        "--syn-bracket-5": color("fgColor/done"),
+        "--syn-rainbow-1": text("fgColor/accent"),
+        "--syn-rainbow-2": text("fgColor/success"),
+        "--syn-rainbow-3": text("fgColor/attention"),
+        "--syn-rainbow-4": text("fgColor/danger"),
+        "--syn-rainbow-5": text("fgColor/done"),
+        "--syn-bracket-1": text("fgColor/accent"),
+        "--syn-bracket-2": text("fgColor/success"),
+        "--syn-bracket-3": text("fgColor/attention"),
+        "--syn-bracket-4": text("fgColor/danger"),
+        "--syn-bracket-5": text("fgColor/done"),
       },
     },
     {
@@ -96,10 +125,11 @@ export function schemeGroups(t) {
         "--caret": color("fgColor/accent"),
         "--fg-line-number": color("fgColor/muted"),
         "--fg-line-number-current": color("fgColor/default"),
-        "--border-gutter": color("borderColor/default"),
-        "--border-indent-guide": color("borderColor/muted"),
+        "--border-gutter": guide,
+        "--border-indent-guide": guide,
         "--border-indent-guide-active": color("fgColor/disabled"),
-        "--border-right-margin": color("borderColor/default"),
+        "--border-right-margin": guide,
+        "--border-doc-comment-guide": guide,
         "--bg-editor-selection": alpha("fgColor/accent", 0.2),
         "--bg-editor-selection-inactive": alpha("fgColor/accent", 0.12),
         "--fg-editor-selection": "inherit",
@@ -118,6 +148,8 @@ export function schemeGroups(t) {
         "--fg-deprecated": color("fgColor/muted"),
         "--bg-identifier-under-caret": alpha("fgColor/accent", 0.2),
         "--bg-identifier-under-caret-write": alpha("fgColor/danger", 0.15),
+        "--identifier-under-caret-stripe": color("fgColor/accent"),
+        "--identifier-under-caret-write-stripe": color("fgColor/danger"),
         "--fg-identifier-under-caret": "inherit",
         "--fg-identifier-under-caret-write": "inherit",
         "--fg-inlay": color("fgColor/muted"),
@@ -128,7 +160,7 @@ export function schemeGroups(t) {
         "--editor-warning-decoration": `underline wavy ${color("fgColor/attention")}`,
         "--editor-warning-background": color("bgColor/attention-muted"),
         "--bg-breakpoint-line": color("bgColor/danger-muted"),
-        "--fg-completion-match": color("fgColor/accent"),
+        "--fg-completion-match": text("fgColor/accent"),
         "--bg-editor-inline": color("bgColor/muted"),
         "--bg-editor-banner": color("bgColor/accent-muted"),
         "--fg-weak-warning": color("fgColor/disabled"),
@@ -180,6 +212,6 @@ export function schemeGroups(t) {
   ];
 }
 
-export function schemeTokens(t) {
-  return Object.assign({}, ...schemeGroups(t).map((g) => g.tokens));
+export function schemeTokens(t, v) {
+  return Object.assign({}, ...schemeGroups(t, v).map((g) => g.tokens));
 }
