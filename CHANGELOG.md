@@ -4,9 +4,9 @@
 
 ### Added
 
-- 14 tokens introduced by newer OpenIDEA builds: list matches, message dialogs, diff
-  conflicts, the current-branch log row, the second chart series, Go syntax, custom
-  tags, the doc comment guide and the identifier-under-caret stripes.
+- 48 tokens introduced by newer OpenIDEA builds, including list matches, message
+  dialogs, diff conflicts, repository colours, database heatmaps, Go, Java and Scala
+  syntax, custom tags and the identifier-under-caret stripes.
 
 ### Changed
 

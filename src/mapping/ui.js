@@ -3,6 +3,15 @@ import { contrast, withAlpha } from "../color.js";
 import { isHighContrast } from "../variants.js";
 
 /**
+ * Primer's data-visualisation hues for the repositories of multi-root VCS views,
+ * ordered so neighbouring slots are easy to tell apart.
+ */
+const REPO_HUES = [
+  "blue", "coral", "pine", "plum", "lemon", "teal", "red",
+  "purple", "olive", "pink", "brown", "green", "auburn", "gray",
+];
+
+/**
  * UI tokens, in `src/styles/tokens.css` order. Primer's functional tokens map
  * onto OpenIDEA's surfaces, text, status and Islands-contract variables.
  */
@@ -47,6 +56,8 @@ export function uiGroups(t, v) {
         "--bg-selected": color("bgColor/accent-muted"),
         "--bg-selected-strong": alpha("fgColor/accent", 0.35),
         "--bg-current-line": color("bgColor/neutral-muted"),
+        "--bg-grid-row-hover": color("bgColor/neutral-muted"),
+        "--bg-injected-fragment": color("bgColor/done-muted"),
         "--bg-debug-line": color("bgColor/attention-muted"),
         "--bg-backdrop": color("overlay/backdrop/bgColor"),
         "--bg-input": color("bgColor/default"),
@@ -58,6 +69,7 @@ export function uiGroups(t, v) {
         "--border": color("borderColor/default"),
         "--border-popup": color("overlay/borderColor"),
         "--border-strong": color("borderColor/emphasis"),
+        "--border-island": "transparent",
         "--border-window": color("borderColor/default"),
         "--control-off": color("fgColor/disabled"),
       },
@@ -97,6 +109,8 @@ export function uiGroups(t, v) {
         "--danger": text("fgColor/danger"),
         "--warning": text("fgColor/attention"),
         "--success": text("fgColor/success"),
+        "--db-heatmap-low": alpha("bgColor/success-emphasis", 0.3),
+        "--db-heatmap-high": alpha("bgColor/danger-emphasis", 0.3),
         "--db-connected": color("fgColor/success"),
         "--db-connected-ring": alpha("fgColor/success", 0.5),
         "--info": text("fgColor/accent"),
@@ -123,7 +137,11 @@ export function uiGroups(t, v) {
         "--diff-deleted-stripe": color("bgColor/danger-emphasis"),
         "--diff-conflict-stripe": color("bgColor/severe-emphasis"),
         "--diff-separator-wave": color("fgColor/disabled"),
+        "--vcs-log-ref-remote": text("fgColor/done"),
         "--bg-log-current-branch": "color-mix(in srgb, var(--accent) 8%, var(--bg-app))",
+        ...Object.fromEntries(
+          REPO_HUES.map((hue, i) => [`--repo-color-${i + 1}`, color(`data/${hue}/color/emphasis`)]),
+        ),
       },
     },
     {

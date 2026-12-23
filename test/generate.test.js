@@ -57,10 +57,10 @@ describe("Primer tokens", () => {
 });
 
 describe("mapping", () => {
-  it("fills 133 official UI tokens, 153 scheme tokens and the extras", () => {
+  it("fills 153 official UI tokens, 167 scheme tokens and the extras", () => {
     const tokens = getColorTokens("dark");
-    expect(Object.keys(uiTokens(tokens, VARIANTS.find((v) => v.id === "github-dark")))).toHaveLength(134);
-    expect(Object.keys(schemeTokens(tokens, VARIANTS[4]))).toHaveLength(155);
+    expect(Object.keys(uiTokens(tokens, VARIANTS.find((v) => v.id === "github-dark")))).toHaveLength(154);
+    expect(Object.keys(schemeTokens(tokens, VARIANTS[4]))).toHaveLength(169);
   });
 
   it("keeps tokens.css group order", () => {
@@ -127,8 +127,8 @@ describe("generator", () => {
     const scheme = parseJsonc(renderSchemeJsonc(variant, schemeGroups(tokens, variant)));
     expect(theme.id).toBe("github-dark");
     expect(theme.kind).toBe("dark");
-    expect(Object.keys(theme.tokens)).toHaveLength(134);
-    expect(Object.keys(scheme.tokens)).toHaveLength(155);
+    expect(Object.keys(theme.tokens)).toHaveLength(154);
+    expect(Object.keys(scheme.tokens)).toHaveLength(169);
   });
 
   it("renders one manifest entry per variant", () => {

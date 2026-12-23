@@ -76,8 +76,8 @@ needs an OpenIDEA checkout with its dependencies and Playwright's Chromium.
 variables in OpenIDEA's `src/styles/tokens.css`, and writes:
 
 - `github-theme/plugin.toml` — the manifest, one `[[contributes.themes]]` per variant;
-- `github-theme/themes/<variant>.theme.json` — 134 UI tokens (133 official plus the primary-button base);
-- `github-theme/themes/<variant>.scheme.json` — 155 editor/syntax/ANSI tokens (153 official plus two italic switches).
+- `github-theme/themes/<variant>.theme.json` — 154 UI tokens (153 official plus the primary-button base);
+- `github-theme/themes/<variant>.scheme.json` — 169 editor/syntax/ANSI tokens (167 official plus two italic switches).
 
 The split and group comments follow OpenIDEA's Harbor Night example so the files
 stay easy to edit by hand. Primer's functional tokens already encode the
@@ -112,7 +112,7 @@ pnpm validate   # token completeness, value syntax, WCAG contrast
 ```
 
 `pnpm validate` imports the token parser from an OpenIDEA checkout and checks all
-289 tokens for all nine variants. It defaults to `~/Projects/openidea`; set
+323 tokens for all nine variants. It defaults to `~/Projects/openidea`; set
 `OPENIDEA_DIR` to point elsewhere:
 
 ```sh
@@ -144,8 +144,8 @@ src/
   tokens.js           load and flatten Primer's Figma theme JSON
   color.js            hex/alpha/mix, WCAG luminance and contrast
   variants.js         the nine variants
-  mapping/ui.js       Primer -> 134 UI tokens
-  mapping/scheme.js   Primer -> 155 scheme tokens
+  mapping/ui.js       Primer -> 154 UI tokens
+  mapping/scheme.js   Primer -> 169 scheme tokens
   jsonc.js            read JSON with comments
   generate.js         write themes/*.json and plugin.toml
 scripts/validate.js   check against OpenIDEA's tokens.css

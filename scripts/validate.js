@@ -70,6 +70,8 @@ const UI_TEXT = [
   ["--fg-list-match", "--bg-list-match"],
   ["--fg", "--bg-tree-selected"],
   ["--fg", "--bg-tab-selected"],
+  ["--fg", "--db-heatmap-low"],
+  ["--fg", "--db-heatmap-high"],
   ...["--link", "--danger", "--warning", "--success", "--info"].flatMap((fg) => [
     [fg, "--bg-island"],
     [fg, "--bg-popup"],
